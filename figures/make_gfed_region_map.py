@@ -13,7 +13,7 @@ import cartopy.crs as ccrs
 from shapely.geometry import box
 
 pc = ccrs.PlateCarree()
-OCEAN, LAND, COAST = "#F4F4F4", "#E6E6E6", "#333333"
+OCEAN, LAND, COAST = "#CFE0EA", "#ECECEC", "#4D4D4D"   # as the forest-climate domain map
 
 GFED_REGIONS = {   # code: (name, colour, label position lon/lat)
     "BONA": ("Boreal North America",              "#00ABFE", (-105, 60)),
@@ -94,7 +94,9 @@ def gfed_region_map(out_png):
     ax.add_geometries(world.geometry, crs=pc, facecolor=LAND, edgecolor="none", zorder=0)
     for code, part in regions.groupby("code"):
         ax.add_geometries(part.geometry, crs=pc, facecolor=GFED_REGIONS[code][1], edgecolor="none", zorder=2)
-    ax.add_geometries(world.geometry, crs=pc, facecolor="none", edgecolor=COAST, linewidth=0.3, zorder=3)
+    ax.add_geometries(world.geometry, crs=pc, facecolor="none", edgecolor="white", linewidth=0.5, zorder=3)  # borders
+    coast = world.dissolve().geometry.iloc[0]                                                      # land outline
+    ax.add_geometries([coast], crs=pc, facecolor="none", edgecolor=COAST, linewidth=0.4, zorder=4)
     for lat, name in ((23.44, "Tropic of Cancer"), (0, "Equator"), (-23.44, "Tropic of Capricorn")):
         ax.plot(lons, np.full_like(lons, lat), transform=pc, color="#666666", linestyle="--", linewidth=0.5,
                 alpha=0.7, zorder=4)
